@@ -1,0 +1,111 @@
+// ============================================================
+// Firestore Security Rules — Centro Médico Bulantulu
+// Production-ready Role-Based Access Control (RBAC)
+// ==============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helper Functions ───────────────────────────────────
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isOwnProfile(uid) {
+      return request.auth.uid == uid;
+    }
+
+    // ─── /users/{uid} ───────────────────────────────────────
+
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() && isOwnProfile(uid);
+
+      // Users may update their own profile (name, phone, profileImageUrl)
+      // but NOT their own role
+      allow update: if isAuthenticated() && isOwnProfile(uid)
+                     && request.resource.data.role == resource.data.role;
+
+      // Administrators may update any user's role or delete users
+      allow update: if isAuthenticated()
+                     && getUserRole() == 'administrator';
+
+      allow delete: if isAuthenticated()
+                     && getUserRole() == 'administrator';
+    }
+
+    // ─── /patients/{patientId} ──────────────────────────────
+
+    match /patients/{patientId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated()
+                     && (getUserRole() == 'receptionist'
+                         || getUserRole() == 'administrator'
+                         || getUserRole() == 'finance');
+
+      allow update: if isAuthenticated()
+                     && (getUserRole() == 'receptionist'
+                         || getUserRole() == 'administrator'
+                         || getUserRole() == 'finance'
+                         || getUserRole() == 'doctor');
+
+      allow delete: if false;
+    }
+
+    // ─── /visits/{visitId} ──────────────────────────────────
+
+    match /visits/{visitId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated()
+                     && (getUserRole() == 'receptionist'
+                         || getUserRole() == 'administrator');
+
+      allow update: if isAuthenticated()
+                     && (getUserRole() == 'administrator'
+                         || (getUserRole() == 'doctor'
+                             && resource.data.assignedDoctorId == request.auth.uid)
+                         || getUserRole() == 'pharmacist'
+                         || getUserRole() == 'receptionist'
+                         || getUserRole() == 'finance'
+                         || getUserRole() == 'nurse'
+                         || getUserRole() == 'massage');
+
+      allow delete: if false;
+    }
+
+    // ─── /funds_requests/{requestId} ─────────────────────────
+
+    match /funds_requests/{requestId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated()
+                     && (getUserRole() == 'doctor'
+                         || getUserRole() == 'receptionist'
+                         || getUserRole() == 'finance'
+                         || getUserRole() == 'administrator'
+                         || getUserRole() == 'nurse'
+                         || getUserRole() == 'massage'
+                         || getUserRole() == 'pharmacy');
+
+      allow update: if isAuthenticated()
+                     && (getUserRole() == 'administrator'
+                         || getUserRole() == 'finance');
+
+      allow delete: if false;
+    }
+
+    // ─── Catch-all ──────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

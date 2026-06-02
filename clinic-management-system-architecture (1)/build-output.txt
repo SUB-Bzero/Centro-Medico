@@ -1,0 +1,15 @@
+
+> react-vite-tailwind@0.0.0 build
+> vite build
+
+[36mvite v7.3.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32m✓[39m 1800 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-D3XIkGoL.js
+[plugin vite:singlefile] Inlining: style-BpmXS1Rv.css
+computing gzip size...
+[2mdist/[22m[32mindex.html  [39m[1m[2m802.30 kB[22m[1m[22m[2m │ gzip: 227.76 kB[22m
+[32m✓ built in 23.73s[39m
