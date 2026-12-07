@@ -141,3 +141,24 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# --- merged from nested project ---
+# IDE / editor (was only in the nested .gitignore)
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Firebase debug logs
+firebase-debug.log*
+firebase-debug.*.log*
+
+# dataconnect generated files
+.dataconnect
+
+# OS junk
+.DS_Store
+Thumbs.db
